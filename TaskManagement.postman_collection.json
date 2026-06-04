@@ -1,0 +1,271 @@
+{
+  "info": {
+    "_postman_id": "a4f3e2c1-7b82-4d6a-9f1e-3c5a8b2d0e74",
+    "name": "Task Management API",
+    "description": "REST API collection for the Team Task Management Portal. Base URL: http://localhost:5000/api",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:5000/api",
+      "type": "string"
+    },
+    {
+      "key": "task_id",
+      "value": "1",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Tasks",
+      "item": [
+        {
+          "name": "Get all tasks",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/tasks?page=1&limit=10",
+              "host": ["{{base_url}}"],
+              "path": ["tasks"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "10" },
+                { "key": "status", "value": "", "disabled": true },
+                { "key": "priority", "value": "", "disabled": true },
+                { "key": "search", "value": "", "disabled": true }
+              ]
+            },
+            "description": "Returns a paginated list of tasks. Supports filtering by status, priority, and title search."
+          },
+          "response": [
+            {
+              "name": "Success",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"data\": [\n    {\n      \"id\": 1,\n      \"title\": \"Fix pagination bug\",\n      \"description\": \"The task listing page skips items when switching between pages with active filters.\",\n      \"status\": \"In Progress\",\n      \"priority\": \"High\",\n      \"due_date\": \"2026-06-07T00:00:00.000Z\",\n      \"created_at\": \"2026-06-04T10:00:00.000Z\",\n      \"updated_at\": null\n    }\n  ],\n  \"pagination\": {\n    \"total\": 10,\n    \"page\": 1,\n    \"limit\": 10,\n    \"totalPages\": 1\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get all tasks - filter by status",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/tasks?status=Pending",
+              "host": ["{{base_url}}"],
+              "path": ["tasks"],
+              "query": [
+                { "key": "status", "value": "Pending" }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get all tasks - filter by priority",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/tasks?priority=High",
+              "host": ["{{base_url}}"],
+              "path": ["tasks"],
+              "query": [
+                { "key": "priority", "value": "High" }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get all tasks - search by title",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/tasks?search=bug",
+              "host": ["{{base_url}}"],
+              "path": ["tasks"],
+              "query": [
+                { "key": "search", "value": "bug" }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get task by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/tasks/{{task_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["tasks", "{{task_id}}"]
+            }
+          },
+          "response": [
+            {
+              "name": "Success",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": 1,\n    \"title\": \"Fix pagination bug\",\n    \"description\": \"The task listing page skips items when switching between pages.\",\n    \"status\": \"In Progress\",\n    \"priority\": \"High\",\n    \"due_date\": \"2026-06-07T00:00:00.000Z\",\n    \"created_at\": \"2026-06-04T10:00:00.000Z\",\n    \"updated_at\": null\n  }\n}"
+            },
+            {
+              "name": "Not Found",
+              "status": "Not Found",
+              "code": 404,
+              "body": "{\n  \"success\": false,\n  \"message\": \"Task not found\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Create task",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Write unit tests\",\n  \"description\": \"Write unit tests for all API endpoints. Aim for 80% coverage.\",\n  \"status\": \"Pending\",\n  \"priority\": \"High\",\n  \"due_date\": \"2026-07-15\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/tasks",
+              "host": ["{{base_url}}"],
+              "path": ["tasks"]
+            }
+          },
+          "response": [
+            {
+              "name": "Created",
+              "status": "Created",
+              "code": 201,
+              "body": "{\n  \"success\": true,\n  \"message\": \"Task created\",\n  \"data\": {\n    \"id\": 11,\n    \"title\": \"Write unit tests\",\n    \"description\": \"Write unit tests for all API endpoints. Aim for 80% coverage.\",\n    \"status\": \"Pending\",\n    \"priority\": \"High\",\n    \"due_date\": \"2026-07-15T00:00:00.000Z\",\n    \"created_at\": \"2026-06-04T09:30:00.000Z\",\n    \"updated_at\": null\n  }\n}"
+            },
+            {
+              "name": "Validation Error",
+              "status": "Bad Request",
+              "code": 400,
+              "body": "{\n  \"success\": false,\n  \"message\": \"Validation failed\",\n  \"errors\": [\n    { \"field\": \"title\", \"message\": \"Title is required\" },\n    { \"field\": \"due_date\", \"message\": \"Due date cannot be in past\" }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "Update task",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Write unit tests\",\n  \"description\": \"Write unit tests for all API endpoints. Target 90% coverage.\",\n  \"status\": \"In Progress\",\n  \"priority\": \"High\",\n  \"due_date\": \"2026-07-20\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/tasks/{{task_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["tasks", "{{task_id}}"]
+            }
+          },
+          "response": [
+            {
+              "name": "Updated",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"message\": \"Task updated\",\n  \"data\": {\n    \"id\": 1,\n    \"title\": \"Write unit tests\",\n    \"description\": \"Write unit tests for all API endpoints. Target 90% coverage.\",\n    \"status\": \"In Progress\",\n    \"priority\": \"High\",\n    \"due_date\": \"2026-07-20T00:00:00.000Z\",\n    \"created_at\": \"2026-06-04T10:00:00.000Z\",\n    \"updated_at\": \"2026-06-04T11:00:00.000Z\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Delete task",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/tasks/{{task_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["tasks", "{{task_id}}"]
+            }
+          },
+          "response": [
+            {
+              "name": "Deleted",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"message\": \"Task deleted\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Bulk delete tasks",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ids\": [1, 2, 3]\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/tasks/bulk",
+              "host": ["{{base_url}}"],
+              "path": ["tasks", "bulk"]
+            }
+          },
+          "response": [
+            {
+              "name": "Bulk Deleted",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"message\": \"3 tasks deleted\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Dashboard & Extras",
+      "item": [
+        {
+          "name": "Get stats",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/tasks/stats",
+              "host": ["{{base_url}}"],
+              "path": ["tasks", "stats"]
+            }
+          },
+          "response": [
+            {
+              "name": "Stats",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"total\": \"10\",\n    \"pending\": \"6\",\n    \"in_progress\": \"3\",\n    \"completed\": \"1\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Export tasks to CSV",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/tasks/export",
+              "host": ["{{base_url}}"],
+              "path": ["tasks", "export"],
+              "query": [
+                { "key": "status", "value": "", "disabled": true },
+                { "key": "priority", "value": "", "disabled": true },
+                { "key": "search", "value": "", "disabled": true }
+              ]
+            },
+            "description": "Downloads tasks as a CSV file. Supports the same filters as GET /tasks."
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
